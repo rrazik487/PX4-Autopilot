@@ -158,26 +158,19 @@ private:
 					_airspeed_sp.get_scaled(msg.airspeed_sp, 5.0f);
 				}
 
-				int lowest = 0;
+				int lowest = -1;
 
-				for (int i = 1; i < battery_status_s::MAX_INSTANCES; i++) {
-					const bool battery_connected = _batteries[i].connected && _batteries[i].analyzer.valid();
-					const bool battery_is_lowest = _batteries[i].analyzer.get_scaled(100.0f) <= _batteries[lowest].analyzer.get_scaled(
-									       100.0f);
-
-					if (battery_connected && battery_is_lowest) {
+				for (int i = 0; i < battery_status_s::MAX_INSTANCES; i++) {
+					if (_batteries[i].connected && _batteries[i].analyzer.valid()
+					    && (lowest < 0 || _batteries[i].analyzer.get() <= _batteries[lowest].analyzer.get())) {
 						lowest = i;
 					}
-
 				}
 
-				if (_batteries[lowest].connected) {
+				// without a new sample from a connected battery, msg.battery stays at -1 (unavailable)
+				if (lowest >= 0) {
 					_batteries[lowest].analyzer.get_scaled(msg.battery, 100.0f);
-
-				} else {
-					msg.battery = -1;
 				}
-
 
 				if (_climb_rate.valid()) {
 					_climb_rate.get_scaled(msg.climb_rate, 10.0f);

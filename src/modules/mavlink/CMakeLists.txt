@@ -216,6 +216,11 @@ px4_add_unit_gtest(SRC MavlinkFtpParamTest.cpp EXTRA_SRCS mavlink_ftp_param.cpp)
 
 px4_add_functional_gtest(SRC MavlinkStatustextStreamTest.cpp LINKLIBS mavlink_c mathlib)
 
+px4_add_functional_gtest(SRC MavlinkHighLatency2Test.cpp
+	EXTRA_SRCS mavlink_simple_analyzer.cpp
+	LINKLIBS mavlink_c mathlib
+	)
+
 px4_add_functional_gtest(SRC MavlinkAltitudeTest.cpp
 	EXTRA_SRCS mavlink_stream.cpp
 	INCLUDES
