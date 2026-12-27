@@ -349,7 +349,10 @@ private:
 		vehicle_global_position_s global_pos;
 		vehicle_local_position_s local_pos;
 
-		if (_global_pos_sub.update(&global_pos) && _local_pos_sub.copy(&local_pos)) {
+		const bool updated = _global_pos_sub.update(&global_pos);
+
+		// without an update, repeat the last position instead of sending 0
+		if ((updated || _global_pos_sub.copy(&global_pos)) && _local_pos_sub.copy(&local_pos)) {
 			msg->latitude = global_pos.lat * 1e7;
 			msg->longitude = global_pos.lon * 1e7;
 
@@ -364,7 +367,7 @@ private:
 
 			msg->altitude = altitude;
 
-			return true;
+			return updated;
 		}
 
 		return false;
@@ -374,12 +377,15 @@ private:
 	{
 		vehicle_attitude_s attitude;
 
-		if (_attitude_sub.update(&attitude)) {
+		const bool updated = _attitude_sub.update(&attitude);
+
+		// without an update, repeat the last heading instead of sending 0
+		if (updated || _attitude_sub.copy(&attitude)) {
 
 			const matrix::Eulerf euler = matrix::Quatf(attitude.q);
 			msg->heading = static_cast<uint8_t>(math::degrees(matrix::wrap_2pi(euler.psi())) * 0.5f);
 
-			return true;
+			return updated;
 		}
 
 		return false;

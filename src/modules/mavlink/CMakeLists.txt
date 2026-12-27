@@ -237,6 +237,11 @@ px4_add_functional_gtest(SRC MavlinkMissionManagerTest.cpp
 		modules__mavlink
 	)
 
+px4_add_functional_gtest(SRC MavlinkHighLatency2PositionTest.cpp
+	EXTRA_SRCS mavlink_simple_analyzer.cpp
+	LINKLIBS mavlink_c mathlib
+	)
+
 if(CONFIG_NET AND "${PX4_PLATFORM}" MATCHES "nuttx")
 	target_link_libraries(modules__mavlink PRIVATE nuttx_apps) # netlib_get_ipv4netmask
 endif()
