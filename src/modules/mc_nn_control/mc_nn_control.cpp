@@ -627,6 +627,7 @@ void MulticopterNeuralNetworkControl::Run()
 
 	// Check if navigation mode is set to Neural Control
 	vehicle_status_s vehicle_status;
+	bool entered_neural = false;
 
 	if (_vehicle_status_sub.updated()) {
 		_vehicle_status_sub.copy(&vehicle_status);
@@ -636,13 +637,7 @@ void MulticopterNeuralNetworkControl::Run()
 		if (!prev_use_neural && _use_neural) {
 			ConfigureNeuralFlightMode(_mode_id);
 			ReportActionRange();
-
-			// Without a setpoint of its own the mode holds the position it was entered at
-			if (!PX4_ISFINITE(_trajectory_setpoint.position[0])
-			    || !PX4_ISFINITE(_trajectory_setpoint.position[1])
-			    || !PX4_ISFINITE(_trajectory_setpoint.position[2])) {
-				reset_trajectory_setpoint(_position);
-			}
+			entered_neural = true;
 		}
 	}
 
@@ -665,6 +660,14 @@ void MulticopterNeuralNetworkControl::Run()
 
 	if (position_updated) {
 		_position_sub.copy(&_position);
+	}
+
+	if (entered_neural) {
+		// Hold the position the mode was entered at until a setpoint arrives. One sent before the
+		// entry was meant for an earlier session or another mode, so it is dropped.
+		trajectory_setpoint_s earlier_setpoint;
+		_trajectory_setpoint_sub.update(&earlier_setpoint);
+		reset_trajectory_setpoint(_position);
 	}
 
 	CheckObservations();
